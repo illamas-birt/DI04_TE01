@@ -38,7 +38,7 @@ app.use(cors());
 // argumentos permiten usar Puppeteer en entornos donde no existe sandbox, como
 // algunos contenedores o servidores de despliegue.
 const browserPromise = puppeteer.launch({
-  // TODO DONE - Configurar Puppeteer para iniciar Chromium sin interfaz y con los
+  // .TODO DONE - Configurar Puppeteer para iniciar Chromium sin interfaz y con los
   // argumentos necesarios para el entorno de ejecución.
   headless: true,
 });
@@ -46,13 +46,13 @@ const browserPromise = puppeteer.launch({
 // Recibe el documento HTML enviado por la aplicación y responde con un PDF.
 // Los genéricos de `Request` indican a TypeScript que el cuerpo tiene la forma
 // de `InformeRequestBody`; así `req.body.html` queda tipado como opcional.
-// TODO - Añadir ruta de la api
-app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Response) => {
+// .TODO - Añadir ruta de la api
+app.post('/api/informe', async (req: Request<unknown, unknown, InformeRequestBody>, res: Response) => {
   
   //Es equivalante a -> const html = req.body.html
   const { html } = req.body;
 
-  // TODO DONE - Validar el cuerpo recibido y devolver HTTP 400 si no contiene html.
+  // .TODO DONE - Validar el cuerpo recibido y devolver HTTP 400 si no contiene html.
   // No se puede construir un informe sin contenido. Se responde con 400 porque
   // el error está en los datos enviados por el cliente, no en el servidor.
   if (!html) {
@@ -70,7 +70,7 @@ app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Res
   let page: Awaited<ReturnType<Awaited<typeof browserPromise>['newPage']>> | undefined;
 
   try {
-    // TODO DONE - Esperar al navegador compartido, crear una página y cargar el HTML.
+    // .TODO DONE - Esperar al navegador compartido, crear una página y cargar el HTML.
     // Espera a que Chromium esté disponible y abre una pestaña aislada para
     // este informe. Varios usuarios pueden generar documentos sin compartir el
     // contenido de sus páginas, aunque reutilicen el mismo proceso Chromium.
@@ -87,24 +87,46 @@ app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Res
     // y la impresión de fondos forman parte de la presentación final, no del
     // HTML que llega desde la aplicación.
     const pdfData = await page.pdf({
-      // TODO - Configurar formato A4, fondos, márgenes, cabecera, pie y
+      // .TODO - Configurar formato A4, fondos, márgenes, cabecera, pie y
       // numeración de páginas para el documento final.
       format: 'A4',
       printBackground: true,
-      //TODO - Añadir displayHeaderFooter: true
-      
-      //TODO - Podéis modificar y probar con diferentes márgenes 
-      margin: { top: '28mm', bottom: '22mm', left: '12mm', right: '12mm' },
+      // .TODO - Añadir displayHeaderFooter: true
+      displayHeaderFooter: true,
+      // TODO - Podéis modificar y probar con diferentes márgenes 
+      margin: { top: '20mm', bottom: '20mm', left: '15mm', right: '15mm' },
       // Los márgenes superior e inferior reservan espacio para estas plantillas
       // de impresión, que Chromium repite automáticamente en cada página. No
       // heredan el CSS del HTML principal, por eso los estilos son inline.
       // `displayHeaderFooter` debe ser `true` para que se muestren.
-      // TODO - Crear DIV's con style's para añadir un título y un footer
+      // .TODO - Crear DIV's con style's para añadir un título y un footer
       headerTemplate: `
-        
+        <div style="
+          width: 100%;
+          margin: 0 12mm;
+          padding-bottom: 8px;
+          border-bottom: 1px solid #3880ff;
+          font-family: Arial, sans-serif;
+          font-size: 11px;
+          color: #555;
+        ">
+          Guía Euskadi · Informe de restaurantes
+        </div>
       `,
       footerTemplate: `
-        
+        <div style="
+          width: 100%;
+          margin: 0 12mm;
+          padding-top: 8px;
+          border-top: 1px solid #3880ff;
+          font-family: Arial, sans-serif;
+          font-size: 10px;
+          color: #555;
+          text-align: center;
+        ">
+          Página <span class="pageNumber"></span>
+          de <span class="totalPages"></span>
+        </div>
       `,
     });
 
@@ -113,13 +135,13 @@ app.post('', async (req: Request<unknown, unknown, InformeRequestBody>, res: Res
     // como un archivo PDF, no como una respuesta JSON.
     res.type('application/pdf').send(Buffer.from(pdfData));
   } catch (error: unknown) {
-    // TODO DONE - Registrar el error sin exponer detalles internos al cliente.
+    // .TODO DONE - Registrar el error sin exponer detalles internos al cliente.
     // Registra el detalle técnico en el servidor, pero devuelve al cliente un
     // mensaje controlado. Así no se exponen trazas ni datos internos de Node.
     console.error('Error generando el PDF:', error);
     res.status(500).json({ error: 'No se pudo generar el informe.' });
   } finally {
-    // TODO DONE - Cerrar la pestaña siempre, incluso si falla la generación del PDF.
+    // .TODO DONE - Cerrar la pestaña siempre, incluso si falla la generación del PDF.
     // La pestaña se cierra tanto si se genera el PDF como si ocurre un error.
     // Esto libera memoria y recursos sin cerrar el navegador compartido.
     await page?.close();
@@ -136,7 +158,7 @@ app.listen(port, () => {
 // Al detener el proceso con Ctrl+C, cierra Chromium antes de finalizar Node.
 // De este modo no queda un proceso de navegador abierto tras parar el servidor.
 process.on('SIGINT', async () => {
-  // TODO DONE - Cerrar Chromium correctamente antes de terminar el proceso.
+  // .TODO DONE - Cerrar Chromium correctamente antes de terminar el proceso.
   const browser = await browserPromise;
   await browser.close();
   process.exit(0);

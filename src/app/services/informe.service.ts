@@ -41,19 +41,23 @@ export class InformeService {
     imagenesGraficos: Record<string, string>,
     filtros: FiltrosInforme
   ): Promise<void> {
-    // TODO DONE - Coordinar la construcción del HTML, la petición HTTP y la descarga.
+    // .TODO DONE - Coordinar la construcción del HTML, la petición HTTP y la descarga.
     // La plantilla se mantiene en otro servicio para que el código HTTP no
     // quede mezclado con el marcado y el CSS del informe.
     const html = this.informeHtmlService.construirHTML(restaurantes, imagenesGraficos, filtros);
 
-    // TODO - Enviar el HTML mediante POST a su api correspondiente y solicitar responseType blob.
+    // .TODO - Enviar el HTML mediante POST a su api correspondiente y solicitar responseType blob.
     // El servidor recibe el HTML dentro de JSON, ejecuta Puppeteer y devuelve
     // una respuesta cuyo cuerpo son los bytes del PDF.
     const blob = await firstValueFrom(
-      this.http.post(``, { html }, { responseType: 'blob' })
+      this.http.post(
+        `${environment.informesApiUrl}/api/informe`,
+        { html },
+        { responseType: 'blob' }
+      )
     );
 
-    // TODO DONE- Descargar el Blob recibido con un nombre de archivo identificable.
+    // .TODO DONE- Descargar el Blob recibido con un nombre de archivo identificable.
     // El nombre incluye la fecha para que los informes descargados sean fáciles
     // de identificar y no se sobrescriban accidentalmente.
     this.descargarBlob(blob, `informe_restaurantes_${new Date().toISOString().slice(0, 10)}.pdf`);
@@ -64,7 +68,7 @@ export class InformeService {
   // de nuevo a ningún sitio. La URL se revoca después del clic, cuando el
   // navegador ya ha leído el contenido.
   private descargarBlob(blob: Blob, nombreArchivo: string): void {
-    // TODO - Crear una URL temporal, añadir un enlace al DOM, iniciar la descarga
+    // .TODO - Crear una URL temporal, añadir un enlace al DOM, iniciar la descarga
     // y revocar la URL después de que el navegador la haya utilizado.
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

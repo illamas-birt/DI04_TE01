@@ -28,8 +28,8 @@ import {
 import { Restaurante } from '../interface/restaurante';
 import { RestauranteService } from '../services/restaurante.service';
 import { InformeService } from '../services/informe.service';
-// TODO - Inyectar el servicio que genera las imágenes de los gráficos para el PDF.
-
+// .TODO - Inyectar el servicio que genera las imágenes de los gráficos para el PDF.
+import { GraficosInformeService } from '../services/graficos-informe.service';
 import { AddRestauranteModalComponent } from '../components/add-restaurante-modal/add-restaurante-modal.component';
 import { GraficosComponent } from '../components/graficos/graficos.component';
 import restaurantesJSON from '../../assets/datos/restaurantes.json';
@@ -51,8 +51,8 @@ export class HomePage {
   restauranteService = inject(RestauranteService);
   informeService     = inject(InformeService);
   // Genera imágenes para el PDF con canvas temporales; no controla la vista.
-  // TODO - Usar este servicio solo durante la exportación, no para pintar la vista.
-  
+  // .TODO - Usar este servicio solo durante la exportación, no para pintar la vista.
+  graficosInformeService = inject(GraficosInformeService);
   alertCtrl          = inject(AlertController);
   toastCtrl          = inject(ToastController);
   loadingCtrl        = inject(LoadingController);
@@ -365,15 +365,24 @@ export class HomePage {
   async generarInformePDF() {
     this.generandoInforme.set(true);
     try {
-      // TODO - Obtener las imágenes de los gráficos usando los restaurantes filtrados.
+      // .TODO - Obtener las imágenes de los gráficos usando los restaurantes filtrados.
       // El servicio crea canvas temporales para exportar las gráficas. Así el
       // informe no depende de que el segmento "Gráficos" esté abierto.
-      const imagenes = null;
-      // TODO - Enviar también los filtros activos para que aparezcan en el informe.
+      const restaurantes = this.restaurantesFiltrados();
+const imagenes = this.graficosInformeService.obtenerImagenes(restaurantes);
+      // .TODO - Enviar también los filtros activos para que aparezcan en el informe.
       // Se envían los valores de los filtros, no solo la lista resultante, para
       // que el documento indique claramente los criterios usados.
       // Haremos uso del método generarInformePDF
-      
+      await this.informeService.generarInformePDF(
+        restaurantes,
+        imagenes,
+        {
+          busqueda: this.textoBusqueda(),
+          territorios: this.territoriosSeleccionados(),
+          localidades: this.localidadesSeleccionadas(),
+        }
+      );
       await this.mostrarToast('Informe generado correctamente.', 'success');
     } catch {
       await this.mostrarToast('No se pudo generar el informe. ¿Está el servidor de informes en marcha?', 'danger');
